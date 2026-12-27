@@ -1508,8 +1508,10 @@ class QuadContourSet(ContourSet):
 
     def _initialize_x_y(self, z):
         """
-        Return X, Y arrays such that contour(Z) will match imshow(Z)
-        if origin is not None.
+        Return X, Y arrays for contour(Z).
+
+        With the same explicit extent and non-None origin as imshow(Z),
+        the coordinates match the image pixel centers.
         The center of pixel Z[i, j] depends on origin:
         if origin is None, x = j, y = i;
         if origin is 'lower', x = j + 0.5, y = i + 0.5;
@@ -1565,7 +1567,8 @@ X, Y : array-like, optional
 
     *X* and *Y* must both be ordered monotonically.
 
-    If not given, they are assumed to be integer indices, i.e.
+    If not given, the coordinates are determined by *origin* and
+    *extent*. By default, they are integer indices, i.e.
     ``X = range(N)``, ``Y = range(M)``.
 
 Z : (M, N) array-like
@@ -1645,15 +1648,25 @@ alpha : float, default: 1
     This parameter is ignored if *colors* is set.
 
 origin : {*None*, 'upper', 'lower', 'image'}, default: None
-    Determines the orientation and exact position of *Z* by specifying
-    the position of ``Z[0, 0]``.  This is only relevant, if *X*, *Y*
-    are not given.
+    Determines the coordinates of *Z* when *X* and *Y* are not given.
+    With the default *extent*, the position of ``Z[0, 0]`` is:
 
-    - *None*: ``Z[0, 0]`` is at X=0, Y=0 in the lower left corner.
-    - 'lower': ``Z[0, 0]`` is at X=0.5, Y=0.5 in the lower left corner.
-    - 'upper': ``Z[0, 0]`` is at X=N+0.5, Y=0.5 in the upper left
-      corner.
+    - *None*: ``(0, 0)``.
+    - 'lower': ``(0.5, 0.5)``.
+    - 'upper': ``(0.5, M - 0.5)``, where *M* is the number of rows.
     - 'image': Use the value from :rc:`image.origin`.
+
+    With the default *extent*, `.imshow` places the center of the
+    first pixel at ``(0, 0)`` for either origin and inverts the y-axis
+    for ``origin='upper'``. In contrast, `.contour` and `.contourf`
+    reverse the row coordinates for ``origin='upper'`` without
+    inverting the y-axis.
+
+    To overlay contours on an image with its default *extent*, use
+    ``imshow(Z, origin='upper')`` or ``imshow(Z, origin='lower')``
+    followed by ``contour(Z)`` with the default ``origin=None``.
+    If the image has an explicit *extent*, pass the same *extent* and
+    *origin* to both functions. See also :ref:`imshow_extent`.
 
 extent : (x0, x1, y0, y1), optional
     If *origin* is not *None*, then *extent* is interpreted as in
