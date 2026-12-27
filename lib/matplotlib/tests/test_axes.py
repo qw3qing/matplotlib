@@ -7,6 +7,7 @@ import gc
 import inspect
 import io
 from itertools import product
+import pickle
 import platform
 import re
 import sys
@@ -9548,6 +9549,15 @@ def test_bar_label_location_horizontal_xyinverted():
     assert labels[1].xy == (widths[1], ys[1])
     assert labels[1].get_horizontalalignment() == 'left'
     assert labels[1].get_verticalalignment() == 'center'
+
+
+def test_centered_bar_label_pickle():
+    fig, ax = plt.subplots()
+    bars = ax.bar(['a', 'b'], [1, 2])
+    ax.bar_label(bars, label_type='center')
+
+    restored = pickle.loads(pickle.dumps(fig))
+    restored.draw_without_rendering()
 
 
 def test_bar_label_location_center():

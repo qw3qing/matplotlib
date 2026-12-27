@@ -2792,6 +2792,12 @@ class Axes(_AxesBase):
                            align=align, data=data, **kwargs)
         return patches
 
+    @staticmethod
+    def _bar_label_center_bbox(bar, renderer):
+        return mtransforms.Bbox.intersection(
+            bar.get_window_extent(renderer), bar.get_clip_box()
+        ) or mtransforms.Bbox.null()
+
     def bar_label(self, container, labels=None, *, fmt="%g", label_type="edge",
                   padding=0, **kwargs):
         """
@@ -2907,12 +2913,8 @@ class Axes(_AxesBase):
 
             if label_type == "center":
                 xy = (0.5, 0.5)
-                kwargs["xycoords"] = (
-                    lambda r, b=bar:
-                        mtransforms.Bbox.intersection(
-                            b.get_window_extent(r), b.get_clip_box()
-                        ) or mtransforms.Bbox.null()
-                )
+                kwargs["xycoords"] = functools.partial(
+                    self._bar_label_center_bbox, bar)
             else:  # edge
                 if orientation == "vertical":
                     xy = xc, endpt
